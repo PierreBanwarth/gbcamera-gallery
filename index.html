@@ -95,7 +95,6 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     border: 2px solid var(--line);
     background: var(--card);
     cursor: pointer;
-    position: relative;
 }
 #mosaic figure:hover { border-color: var(--dmg); }
 #mosaic figure img {
@@ -104,25 +103,6 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     aspect-ratio: 160 / 144;
     object-fit: contain;
     background: var(--bg);
-}
-#mosaic .likes {
-    position: absolute;
-    right: 4px;
-    bottom: 4px;
-    background: var(--bg);
-    color: var(--dmg);
-    border: 1px solid var(--line);
-    padding: 2px 6px;
-    font-size: 12px;
-}
-#mosaic figcaption {
-    padding: 4px 6px;
-    font-size: 12px;
-    color: var(--text-dim);
-    border-top: 2px solid var(--line);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
 }
 /* Feed (insta) mode */
 #feed { max-width: 480px; margin: 0 auto; padding: 14px; }
@@ -230,8 +210,8 @@ footer {
     </div>
 </header>
 <div class="bar">
-    <button id="modeMosaic" class="on">Mosaic</button>
-    <button id="modeFeed">Feed</button>
+    <button id="modeMosaic">Mosaic</button>
+    <button id="modeFeed" class="on">Feed</button>
     <span class="spacer"></span>
     <button id="sortRecent" class="on">Recent</button>
     <button id="sortLikes">Top likes</button>
@@ -267,7 +247,7 @@ footer {
     var PAGE_SIZE = 60;
 
     var state = {
-        mode: localStorage.getItem("gallery.mode") || "mosaic",
+        mode: localStorage.getItem("gallery.mode") || "feed",
         sort: localStorage.getItem("gallery.sort") || "recent",
         offset: 0,
         total: 0,
@@ -379,22 +359,15 @@ footer {
         if (state.mode === "mosaic") {
             el.mosaic.hidden = false;
             el.feed.hidden = true;
+            // Photo grid only — details (title, likes, date) live in the
+            // lightbox on click.
             photos.forEach(function (p) {
                 var fig = document.createElement("figure");
                 var img = document.createElement("img");
                 img.loading = "lazy";
                 img.src = API + p.image_url;
                 img.alt = p.title || "Game Boy photo";
-                var badge = document.createElement("span");
-                badge.className = "likes";
-                badge.textContent = "+" + p.likes;
                 fig.appendChild(img);
-                fig.appendChild(badge);
-                if (p.title) {
-                    var cap = document.createElement("figcaption");
-                    cap.textContent = p.title;
-                    fig.appendChild(cap);
-                }
                 fig.addEventListener("click", function () { openLightbox(p); });
                 el.mosaic.appendChild(fig);
             });
