@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GB Camera Community Gallery</title>
+<meta name="description" content="Photos taken with the Game Boy Camera and published anonymously from the GBCamera Android Manager app.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f380f'/%3E%3Crect x='2' y='2' width='12' height='9' fill='%239bbc0f'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%230f380f'/%3E%3Ccircle cx='10' cy='5' r='1.6' fill='%230f380f'/%3E%3Crect x='4' y='8' width='8' height='1' fill='%230f380f'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23306230'/%3E%3C/svg%3E">
+<style>
+:root {
+    --gb-dark: #0f380f;
+    --gb-mid: #306230;
+    --gb-light: #8bac0f;
+    --gb-pale: #9bbc0f;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    background: var(--gb-pale);
+    color: var(--gb-dark);
+    font-family: "Courier New", ui-monospace, monospace;
+    image-rendering: pixelated;
+}
+header {
+    background: var(--gb-dark);
+    color: var(--gb-pale);
+    padding: 18px 16px 14px;
+    border-bottom: 4px solid var(--gb-mid);
+}
+header h1 {
+    margin: 0 0 4px;
+    font-size: 22px;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+}
+header p { margin: 0; font-size: 13px; color: var(--gb-light); }
+.bar {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 12px 16px;
+    background: var(--gb-mid);
+    position: sticky;
+    top: 0;
+    z-index: 5;
+}
+.bar button {
+    font-family: inherit;
+    font-size: 13px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 8px 12px;
+    background: var(--gb-pale);
+    color: var(--gb-dark);
+    border: 2px solid var(--gb-dark);
+    cursor: pointer;
+}
+.bar button.on { background: var(--gb-dark); color: var(--gb-pale); }
+.bar .spacer { flex: 1; }
+/* Mosaic mode */
+#mosaic {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+    gap: 10px;
+    padding: 14px;
+}
+#mosaic figure {
+    margin: 0;
+    border: 3px solid var(--gb-dark);
+    background: var(--gb-light);
+    cursor: pointer;
+    position: relative;
+}
+#mosaic figure img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 160 / 144;
+    object-fit: contain;
+    background: var(--gb-pale);
+}
+#mosaic .likes {
+    position: absolute;
+    right: 4px;
+    bottom: 4px;
+    background: var(--gb-dark);
+    color: var(--gb-pale);
+    padding: 2px 6px;
+    font-size: 12px;
+}
+#mosaic figcaption {
+    padding: 4px 6px;
+    font-size: 12px;
+    background: var(--gb-pale);
+    border-top: 2px solid var(--gb-dark);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
+/* Feed (insta) mode */
+#feed { max-width: 480px; margin: 0 auto; padding: 14px; }
+#feed article {
+    margin-bottom: 20px;
+    border: 3px solid var(--gb-dark);
+    background: var(--gb-pale);
+}
+#feed img {
+    display: block;
+    width: 100%;
+    background: var(--gb-light);
+}
+#feed .meta {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 8px 10px;
+}
+#feed .title { flex: 1; font-size: 14px; font-weight: bold; overflow-wrap: anywhere; }
+#feed .date { font-size: 11px; color: var(--gb-mid); }
+#feed button.like {
+    font-family: inherit;
+    font-size: 15px;
+    background: var(--gb-pale);
+    border: 2px solid var(--gb-dark);
+    color: var(--gb-dark);
+    padding: 4px 8px;
+    cursor: pointer;
+}
+#feed button.like.on { background: var(--gb-dark); color: var(--gb-pale); }
+#loadMore {
+    display: block;
+    margin: 0 auto 24px;
+    font-family: inherit;
+    font-size: 14px;
+    text-transform: uppercase;
+    padding: 10px 16px;
+    background: var(--gb-dark);
+    color: var(--gb-pale);
+    border: none;
+    cursor: pointer;
+}
+.status { text-align: center; padding: 30px 16px; font-size: 14px; }
+/* Lightbox */
+#lightbox {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 56, 15, .94);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    flex-direction: column;
+    z-index: 20;
+    padding: 20px;
+}
+#lightbox.show { display: flex; }
+#lightbox img { max-width: 100%; max-height: 78vh; background: var(--gb-pale); }
+#lightbox .caption { color: var(--gb-pale); margin-top: 12px; font-size: 14px; text-align: center; max-width: 600px; }
+#lightbox button {
+    margin-top: 12px;
+    font-family: inherit;
+    background: var(--gb-pale);
+    border: 2px solid var(--gb-pale);
+    color: var(--gb-dark);
+    padding: 8px 14px;
+    font-size: 14px;
+    cursor: pointer;
+}
+footer {
+    text-align: center;
+    font-size: 12px;
+    padding: 16px;
+    background: var(--gb-dark);
+    color: var(--gb-light);
+}
+footer a { color: var(--gb-pale); }
+</style>
+</head>
+<body>
+<header>
+    <h1>GB Camera Community Gallery</h1>
+    <p>Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.</p>
+</header>
+<div class="bar">
+    <button id="modeMosaic" class="on">Mosaic</button>
+    <button id="modeFeed">Feed</button>
+    <span class="spacer"></span>
+    <button id="sortRecent" class="on">Recent</button>
+    <button id="sortLikes">Top likes</button>
+</div>
+<div id="status" class="status">Loading…</div>
+<div id="mosaic"></div>
+<div id="feed" hidden></div>
+<button id="loadMore" hidden>Load more</button>
+<div id="lightbox">
+    <img id="lightboxImg" alt="">
+    <div id="lightboxCaption" class="caption"></div>
+    <button id="lightboxClose">Close</button>
+</div>
+<footer>
+    Anonymous by design — no account, no username.
+    Photos published from the
+    <a href="https://github.com/PierreBanwarth/GBCamera-Android-Manager">GBCamera Android Manager</a> app.
+</footer>
+<script>
+(function () {
+    "use strict";
+    var API = "https://gbcam.pierrebanwarth.com";
+    var PAGE_SIZE = 60;
+
+    var state = {
+        mode: localStorage.getItem("gallery.mode") || "mosaic",
+        sort: localStorage.getItem("gallery.sort") || "recent",
+        offset: 0,
+        total: 0,
+        photos: []
+    };
+
+    var el = {
+        status: document.getElementById("status"),
+        mosaic: document.getElementById("mosaic"),
+        feed: document.getElementById("feed"),
+        loadMore: document.getElementById("loadMore"),
+        modeMosaic: document.getElementById("modeMosaic"),
+        modeFeed: document.getElementById("modeFeed"),
+        sortRecent: document.getElementById("sortRecent"),
+        sortLikes: document.getElementById("sortLikes"),
+        lightbox: document.getElementById("lightbox"),
+        lightboxImg: document.getElementById("lightboxImg"),
+        lightboxCaption: document.getElementById("lightboxCaption"),
+        lightboxClose: document.getElementById("lightboxClose")
+    };
+
+    function clientId() {
+        var id = null;
+        try { id = localStorage.getItem("gallery.client"); } catch (e) {}
+        if (!id) {
+            id = "c-" + Date.now().toString(36) + "-" +
+                Math.random().toString(36).slice(2, 10);
+            try { localStorage.setItem("gallery.client", id); } catch (e) {}
+        }
+        return id;
+    }
+
+    function likedIds() {
+        try { return JSON.parse(localStorage.getItem("gallery.likes") || "[]"); }
+        catch (e) { return []; }
+    }
+
+    function markLiked(id) {
+        try {
+            var ids = likedIds();
+            if (ids.indexOf(id) === -1) { ids.push(id); localStorage.setItem("gallery.likes", JSON.stringify(ids)); }
+        } catch (e) {}
+    }
+
+    function hasLiked(id) { return likedIds().indexOf(id) !== -1; }
+
+    function apiUrl() {
+        return API + "/api/gallery/photos?limit=" + PAGE_SIZE +
+            "&offset=" + state.offset + "&sort=" + state.sort;
+    }
+
+    function fetchPage(reset) {
+        if (reset) { state.offset = 0; state.photos = []; state.total = 0; }
+        el.status.textContent = "Loading…";
+        el.status.hidden = false;
+        fetch(apiUrl())
+            .then(function (r) {
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                return r.json();
+            })
+            .then(function (data) {
+                state.total = data.total;
+                data.photos.forEach(function (p) { state.photos.push(p); });
+                state.offset += data.photos.length;
+                el.status.hidden = true;
+                render();
+            })
+            .catch(function (e) {
+                el.status.textContent = "Could not load the gallery (" + e.message + "). The service may be offline.";
+                el.status.hidden = false;
+                el.loadMore.hidden = true;
+            });
+    }
+
+    function like(photoId, onDone) {
+        fetch(API + "/api/gallery/photos/" + encodeURIComponent(photoId) + "/like", {
+            method: "POST",
+            headers: { "X-Like-Client": clientId() }
+        })
+            .then(function (r) {
+                if (!r.ok) throw new Error("HTTP " + r.status);
+                return r.json();
+            })
+            .then(function (data) {
+                markLiked(photoId);
+                for (var i = 0; i < state.photos.length; i++) {
+                    if (state.photos[i].id === photoId) state.photos[i].likes = data.likes;
+                }
+                onDone(data.likes);
+            })
+            .catch(function () { onDone(null); });
+    }
+
+    function fmtDate(iso) {
+        try {
+            var d = new Date(iso + (iso.endsWith("Z") ? "" : "Z"));
+            return d.toLocaleDateString();
+        } catch (e) { return ""; }
+    }
+
+    function render() {
+        var photos = state.photos;
+        el.mosaic.innerHTML = "";
+        el.feed.innerHTML = "";
+        if (!photos.length) {
+            el.status.textContent = "No photos published yet. Open the app, view a photo and press Publish.";
+            el.status.hidden = false;
+        }
+        if (state.mode === "mosaic") {
+            el.mosaic.hidden = false;
+            el.feed.hidden = true;
+            photos.forEach(function (p) {
+                var fig = document.createElement("figure");
+                var img = document.createElement("img");
+                img.loading = "lazy";
+                img.src = API + p.image_url;
+                img.alt = p.title || "Game Boy photo";
+                var badge = document.createElement("span");
+                badge.className = "likes";
+                badge.textContent = "+" + p.likes;
+                fig.appendChild(img);
+                fig.appendChild(badge);
+                if (p.title) {
+                    var cap = document.createElement("figcaption");
+                    cap.textContent = p.title;
+                    fig.appendChild(cap);
+                }
+                fig.addEventListener("click", function () { openLightbox(p); });
+                el.mosaic.appendChild(fig);
+            });
+        } else {
+            el.mosaic.hidden = true;
+            el.feed.hidden = false;
+            photos.forEach(function (p) {
+                var art = document.createElement("article");
+                var img = document.createElement("img");
+                img.loading = "lazy";
+                img.src = API + p.image_url;
+                img.alt = p.title || "Game Boy photo";
+                var meta = document.createElement("div");
+                meta.className = "meta";
+                var title = document.createElement("div");
+                title.className = "title";
+                title.textContent = p.title || "Untitled";
+                var date = document.createElement("div");
+                date.className = "date";
+                date.textContent = fmtDate(p.created_at);
+                var btn = document.createElement("button");
+                btn.className = "like" + (hasLiked(p.id) ? " on" : "");
+                btn.textContent = "+" + p.likes + (hasLiked(p.id) ? " liked" : " like");
+                btn.addEventListener("click", function () {
+                    btn.disabled = true;
+                    like(p.id, function (likes) {
+                        btn.disabled = false;
+                        if (likes === null) return;
+                        btn.textContent = "+" + likes + " liked";
+                        btn.classList.add("on");
+                    });
+                });
+                meta.appendChild(title);
+                meta.appendChild(date);
+                meta.appendChild(btn);
+                art.appendChild(img);
+                art.appendChild(meta);
+                el.feed.appendChild(art);
+            });
+        }
+        el.loadMore.hidden = state.offset >= state.total || !photos.length;
+    }
+
+    function openLightbox(p) {
+        el.lightboxImg.src = API + p.image_url;
+        el.lightboxImg.alt = p.title || "Game Boy photo";
+        el.lightboxCaption.textContent =
+            (p.title ? p.title + " — " : "") + "+" + p.likes + " likes, " + fmtDate(p.created_at);
+        el.lightbox.classList.add("show");
+    }
+
+    el.lightboxClose.addEventListener("click", function () {
+        el.lightbox.classList.remove("show");
+    });
+    el.lightbox.addEventListener("click", function (e) {
+        if (e.target === el.lightbox) el.lightbox.classList.remove("show");
+    });
+
+    function setMode(mode) {
+        state.mode = mode;
+        try { localStorage.setItem("gallery.mode", mode); } catch (e) {}
+        el.modeMosaic.classList.toggle("on", mode === "mosaic");
+        el.modeFeed.classList.toggle("on", mode === "feed");
+        render();
+    }
+
+    function setSort(sort) {
+        state.sort = sort;
+        try { localStorage.setItem("gallery.sort", sort); } catch (e) {}
+        el.sortRecent.classList.toggle("on", sort === "recent");
+        el.sortLikes.classList.toggle("on", sort === "likes");
+        fetchPage(true);
+    }
+
+    el.modeMosaic.addEventListener("click", function () { setMode("mosaic"); });
+    el.modeFeed.addEventListener("click", function () { setMode("feed"); });
+    el.sortRecent.addEventListener("click", function () { setSort("recent"); });
+    el.sortLikes.addEventListener("click", function () { setSort("likes"); });
+    el.loadMore.addEventListener("click", function () { fetchPage(false); });
+
+    setMode(state.mode);
+    setSort(state.sort);
+})();
+</script>
+</body>
+</html>
