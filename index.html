@@ -5,57 +5,83 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GB Camera Community Gallery</title>
 <meta name="description" content="Photos taken with the Game Boy Camera and published anonymously from the GBCamera Android Manager app.">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230f380f'/%3E%3Crect x='2' y='2' width='12' height='9' fill='%239bbc0f'/%3E%3Ccircle cx='5' cy='5' r='1.6' fill='%230f380f'/%3E%3Ccircle cx='10' cy='5' r='1.6' fill='%230f380f'/%3E%3Crect x='4' y='8' width='8' height='1' fill='%230f380f'/%3E%3Crect x='5' y='12' width='6' height='2' fill='%23306230'/%3E%3C/svg%3E">
+<link id="favlink" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230d0d0d'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%23ffffff'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%23aaaaaa'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23555555'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%230d0d0d'/%3E%3C/svg%3E">
+<!--
+  Theme: the shared gbcamera-design guideline — tokens (tokens/gb.css),
+  the 57 app palettes and the logo come straight from the design repo's
+  ESM library served on its GitHub Pages, so this page always follows
+  the source of truth (no copied file to keep in sync). The palette
+  picker, the derived-variable mixing and the favicon are the same
+  engine as the collector's admin UI and the presentation deck.
+-->
 <style>
+/* Base tokens: gbcamera-design tokens/gb.css (static first paint; the
+   palette engine re-derives them from the active palette at load). */
 :root {
-    --gb-dark: #0f380f;
-    --gb-mid: #306230;
-    --gb-light: #8bac0f;
-    --gb-pale: #9bbc0f;
+  --gb-white: #ffffff;
+  --gb-light: #aaaaaa;
+  --gb-dark: #555555;
+  --gb-black: #0d0d0d;
+  --dmg: #9bbc0f;
+  --dmg-dim: #6b8a0b;
+  --bg: #0b0e0c;
+  --card: #171a17;
+  --line: #2a2e2a;
+  --text: #cfcfcf;
+  --hint: #3a3f3a;
+  --text-dim: #5e5e5e;
 }
 * { box-sizing: border-box; }
 body {
     margin: 0;
-    background: var(--gb-pale);
-    color: var(--gb-dark);
+    background: var(--bg);
+    color: var(--text);
     font-family: "Courier New", ui-monospace, monospace;
     image-rendering: pixelated;
 }
+a { color: var(--dmg); }
 header {
-    background: var(--gb-dark);
-    color: var(--gb-pale);
-    padding: 18px 16px 14px;
-    border-bottom: 4px solid var(--gb-mid);
+    background: var(--card);
+    color: var(--text);
+    padding: 20px 16px 16px;
+    border-bottom: 2px solid var(--line);
+    display: flex;
+    align-items: center;
+    gap: 14px;
 }
+header .brand { display: flex; align-items: center; gap: 14px; min-width: 0; }
+#logo svg { width: 44px; height: 44px; display: block; }
 header h1 {
     margin: 0 0 4px;
-    font-size: 22px;
+    font-size: 18px;
     letter-spacing: 1px;
     text-transform: uppercase;
+    color: var(--gb-white);
 }
-header p { margin: 0; font-size: 13px; color: var(--gb-light); }
+header p { margin: 0; font-size: 12px; color: var(--hint); }
 .bar {
     display: flex;
     flex-wrap: wrap;
     gap: 8px;
-    padding: 12px 16px;
-    background: var(--gb-mid);
+    padding: 10px 16px;
+    background: var(--card);
+    border-bottom: 2px solid var(--line);
     position: sticky;
     top: 0;
     z-index: 5;
 }
 .bar button {
     font-family: inherit;
-    font-size: 13px;
+    font-size: 12px;
     text-transform: uppercase;
     letter-spacing: 1px;
-    padding: 8px 12px;
-    background: var(--gb-pale);
-    color: var(--gb-dark);
-    border: 2px solid var(--gb-dark);
+    padding: 7px 11px;
+    background: var(--bg);
+    color: var(--text);
+    border: 2px solid var(--line);
     cursor: pointer;
 }
-.bar button.on { background: var(--gb-dark); color: var(--gb-pale); }
+.bar button.on { border-color: var(--dmg); color: var(--dmg); }
 .bar .spacer { flex: 1; }
 /* Mosaic mode */
 #mosaic {
@@ -66,32 +92,34 @@ header p { margin: 0; font-size: 13px; color: var(--gb-light); }
 }
 #mosaic figure {
     margin: 0;
-    border: 3px solid var(--gb-dark);
-    background: var(--gb-light);
+    border: 2px solid var(--line);
+    background: var(--card);
     cursor: pointer;
     position: relative;
 }
+#mosaic figure:hover { border-color: var(--dmg); }
 #mosaic figure img {
     display: block;
     width: 100%;
     aspect-ratio: 160 / 144;
     object-fit: contain;
-    background: var(--gb-pale);
+    background: var(--bg);
 }
 #mosaic .likes {
     position: absolute;
     right: 4px;
     bottom: 4px;
-    background: var(--gb-dark);
-    color: var(--gb-pale);
+    background: var(--bg);
+    color: var(--dmg);
+    border: 1px solid var(--line);
     padding: 2px 6px;
     font-size: 12px;
 }
 #mosaic figcaption {
     padding: 4px 6px;
     font-size: 12px;
-    background: var(--gb-pale);
-    border-top: 2px solid var(--gb-dark);
+    color: var(--text-dim);
+    border-top: 2px solid var(--line);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -100,13 +128,13 @@ header p { margin: 0; font-size: 13px; color: var(--gb-light); }
 #feed { max-width: 480px; margin: 0 auto; padding: 14px; }
 #feed article {
     margin-bottom: 20px;
-    border: 3px solid var(--gb-dark);
-    background: var(--gb-pale);
+    border: 2px solid var(--line);
+    background: var(--card);
 }
 #feed img {
     display: block;
     width: 100%;
-    background: var(--gb-light);
+    background: var(--bg);
 }
 #feed .meta {
     display: flex;
@@ -114,36 +142,37 @@ header p { margin: 0; font-size: 13px; color: var(--gb-light); }
     gap: 8px;
     padding: 8px 10px;
 }
-#feed .title { flex: 1; font-size: 14px; font-weight: bold; overflow-wrap: anywhere; }
-#feed .date { font-size: 11px; color: var(--gb-mid); }
+#feed .title { flex: 1; font-size: 14px; font-weight: bold; color: var(--gb-white); overflow-wrap: anywhere; }
+#feed .date { font-size: 11px; color: var(--hint); }
 #feed button.like {
     font-family: inherit;
-    font-size: 15px;
-    background: var(--gb-pale);
-    border: 2px solid var(--gb-dark);
-    color: var(--gb-dark);
+    font-size: 13px;
+    background: var(--bg);
+    border: 2px solid var(--line);
+    color: var(--text);
     padding: 4px 8px;
     cursor: pointer;
 }
-#feed button.like.on { background: var(--gb-dark); color: var(--gb-pale); }
+#feed button.like.on { border-color: var(--dmg); color: var(--dmg); }
 #loadMore {
     display: block;
     margin: 0 auto 24px;
     font-family: inherit;
-    font-size: 14px;
+    font-size: 13px;
     text-transform: uppercase;
+    letter-spacing: 1px;
     padding: 10px 16px;
-    background: var(--gb-dark);
-    color: var(--gb-pale);
+    background: var(--dmg);
     border: none;
+    color: var(--bg);
     cursor: pointer;
 }
-.status { text-align: center; padding: 30px 16px; font-size: 14px; }
+.status { text-align: center; padding: 30px 16px; font-size: 14px; color: var(--text-dim); }
 /* Lightbox */
 #lightbox {
     position: fixed;
     inset: 0;
-    background: rgba(15, 56, 15, .94);
+    background: rgba(0, 0, 0, .93);
     display: none;
     align-items: center;
     justify-content: center;
@@ -152,32 +181,53 @@ header p { margin: 0; font-size: 13px; color: var(--gb-light); }
     padding: 20px;
 }
 #lightbox.show { display: flex; }
-#lightbox img { max-width: 100%; max-height: 78vh; background: var(--gb-pale); }
-#lightbox .caption { color: var(--gb-pale); margin-top: 12px; font-size: 14px; text-align: center; max-width: 600px; }
+#lightbox img { max-width: 100%; max-height: 78vh; background: var(--card); }
+#lightbox .caption { color: var(--text); margin-top: 12px; font-size: 14px; text-align: center; max-width: 600px; }
 #lightbox button {
     margin-top: 12px;
     font-family: inherit;
-    background: var(--gb-pale);
-    border: 2px solid var(--gb-pale);
-    color: var(--gb-dark);
+    background: var(--card);
+    border: 2px solid var(--line);
+    color: var(--dmg);
     padding: 8px 14px;
     font-size: 14px;
     cursor: pointer;
 }
+/* Palette picker: the floating phone button and its panel, like the
+   collector's admin UI and the deck. */
+#palbtn{position:fixed;right:18px;bottom:34px;z-index:15;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--card);color:var(--dmg);border:2px solid var(--line);border-radius:10px;cursor:pointer}
+#palbtn svg{width:24px;height:24px}
+#palpop{position:fixed;right:18px;bottom:90px;z-index:15;display:none;background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:14px;width:340px;max-width:calc(100vw - 36px);max-height:52vh}
+#palpop.on{display:block}
+#palpop h4{color:var(--dmg);font-size:12px;letter-spacing:2px;text-transform:uppercase;margin:0 0 10px}
+#palpop .palgrid{display:grid;grid-template-columns:1fr;gap:8px;overflow-y:auto;max-height:calc(52vh - 50px);padding-right:6px}
+#palpop .palgrid::-webkit-scrollbar{width:8px}
+#palpop .palgrid::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px}
+.pal{display:flex;align-items:center;gap:12px;background:var(--card);border:2px solid var(--line);border-radius:8px;padding:8px 12px;cursor:pointer;text-align:left;color:inherit;font:inherit}
+.pal:hover,.pal.sel{border-color:var(--dmg)}
+.pal .sw{display:flex;width:64px;height:22px;border-radius:5px;overflow:hidden;flex:0 0 auto}
+.pal .sw i{flex:1}
+.pal .nm{font-size:13px;color:var(--text);line-height:1.25}
+.pal.sel .nm{color:var(--gb-white)}
 footer {
     text-align: center;
     font-size: 12px;
     padding: 16px;
-    background: var(--gb-dark);
-    color: var(--gb-light);
+    background: var(--card);
+    border-top: 2px solid var(--line);
+    color: var(--hint);
 }
-footer a { color: var(--gb-pale); }
 </style>
 </head>
 <body>
 <header>
-    <h1>GB Camera Community Gallery</h1>
-    <p>Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.</p>
+    <div class="brand">
+        <span id="logo" aria-hidden="true"></span>
+        <div>
+            <h1>GB Camera Community Gallery</h1>
+            <p>Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.</p>
+        </div>
+    </div>
 </header>
 <div class="bar">
     <button id="modeMosaic" class="on">Mosaic</button>
@@ -194,6 +244,16 @@ footer a { color: var(--gb-pale); }
     <img id="lightboxImg" alt="">
     <div id="lightboxCaption" class="caption"></div>
     <button id="lightboxClose">Close</button>
+</div>
+<button id="palbtn" type="button" title="Change the palette" aria-label="Change the palette">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="7" y="2" width="10" height="20" rx="2"></rect>
+        <line x1="10.5" y1="18.5" x2="13.5" y2="18.5"></line>
+    </svg>
+</button>
+<div id="palpop">
+    <h4>Theme palette</h4>
+    <div id="palpopGrid" class="palgrid"></div>
 </div>
 <footer>
     Anonymous by design — no account, no username.
@@ -418,6 +478,110 @@ footer a { color: var(--gb-pale); }
     setMode(state.mode);
     setSort(state.sort);
 })();
+</script>
+<!-- Palette engine: gbcamera-design ESM (57 palettes, logo), same
+     derived-variable mixing as the admin UI and the deck. If the design
+     site is unreachable, the static token base above stays in effect. -->
+<script type="module">
+import { PALETTES } from "https://pierrebanwarth.github.io/gbcamera-design/lib/palettes.js";
+import { logoSVG } from "https://pierrebanwarth.github.io/gbcamera-design/lib/logo.js";
+
+var favlink = document.getElementById("favlink");
+var logoSlot = document.getElementById("logo");
+
+function hex2rgb(h) {
+    return [parseInt(h.slice(1, 3), 16), parseInt(h.slice(3, 5), 16), parseInt(h.slice(5, 7), 16)];
+}
+function mix(a, b, t) {
+    var A = hex2rgb(a), B = hex2rgb(b);
+    function p(x) { var s = x.toString(16); return s.length < 2 ? "0" + s : s; }
+    return "#" + p(Math.round(A[0] + (B[0] - A[0]) * t))
+                + p(Math.round(A[1] + (B[1] - A[1]) * t))
+                + p(Math.round(A[2] + (B[2] - A[2]) * t));
+}
+function cssVar(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+function updateFavicon() {
+    if (!favlink) return;
+    var c = ["--gb-white", "--gb-light", "--gb-dark", "--gb-black"].map(cssVar);
+    var svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">'
+      + '<defs><clipPath id="r"><rect x="3" y="3" width="102" height="102" rx="24"/></clipPath></defs>'
+      + '<g clip-path="url(#r)">'
+      + '<rect x="3" y="3" width="54" height="54" fill="' + c[0] + '"/>'
+      + '<rect x="57" y="3" width="54" height="54" fill="' + c[1] + '"/>'
+      + '<rect x="3" y="57" width="54" height="54" fill="' + c[2] + '"/>'
+      + '<rect x="57" y="57" width="54" height="54" fill="' + c[3] + '"/>'
+      + '</g>'
+      + '<path d="M21.6,54 A32.4,32.4 0 0 1 54,21.6" fill="none" stroke="' + c[3] + '" stroke-width="4.9"/>'
+      + '<path d="M54,21.6 A32.4,32.4 0 0 1 86.4,54" fill="none" stroke="' + c[2] + '" stroke-width="4.9"/>'
+      + '<path d="M86.4,54 A32.4,32.4 0 0 1 54,86.4" fill="none" stroke="' + c[0] + '" stroke-width="4.9"/>'
+      + '<path d="M54,86.4 A32.4,32.4 0 0 1 21.6,54" fill="none" stroke="' + c[1] + '" stroke-width="4.9"/>'
+      + '</svg>';
+    favlink.href = "data:image/svg+xml," + encodeURIComponent(svg);
+}
+function updateLogo() {
+    if (!logoSlot) return;
+    var c = ["--gb-white", "--gb-light", "--gb-dark", "--gb-black"].map(cssVar);
+    logoSlot.innerHTML = logoSVG({ size: 44, tones: c });
+}
+function applyPal(p, save) {
+    var c = p.palette, r = document.documentElement.style;
+    r.setProperty("--gb-white", c[0]);
+    r.setProperty("--gb-light", c[1]);
+    r.setProperty("--gb-dark", c[2]);
+    r.setProperty("--gb-black", c[3]);
+    r.setProperty("--bg", c[3]);
+    var accent = p.shortName === "bw" ? "#9bbc0f" : c[0];
+    r.setProperty("--dmg", accent);
+    r.setProperty("--dmg-dim", mix(accent, c[3], .3));
+    r.setProperty("--card", mix(c[3], c[1], .16));
+    r.setProperty("--line", mix(c[3], c[1], .30));
+    r.setProperty("--text", mix(c[1], c[0], .30));
+    r.setProperty("--text-dim", mix(c[3], c[1], .55));
+    r.setProperty("--hint", mix(c[3], c[1], .45));
+    Array.prototype.forEach.call(document.querySelectorAll(".pal"), function (el) {
+        el.classList.toggle("sel", el.dataset.pal === p.shortName);
+    });
+    updateFavicon();
+    updateLogo();
+    if (save !== false) { try { localStorage.setItem("gbpal", p.shortName); } catch (e) {} }
+}
+var pop = document.getElementById("palpop");
+var grid = document.getElementById("palpopGrid");
+var btn = document.getElementById("palbtn");
+PALETTES.forEach(function (p) {
+    var b = document.createElement("button");
+    b.type = "button"; b.className = "pal"; b.dataset.pal = p.shortName; b.title = p.name;
+    var sw = document.createElement("span"); sw.className = "sw";
+    p.palette.forEach(function (col) {
+        var i = document.createElement("i"); i.style.background = col; sw.appendChild(i);
+    });
+    var nm = document.createElement("span"); nm.className = "nm"; nm.textContent = p.name;
+    b.appendChild(sw); b.appendChild(nm);
+    b.addEventListener("click", function (e) {
+        e.stopPropagation();
+        applyPal(p);
+        pop.classList.remove("on");
+    });
+    grid.appendChild(b);
+});
+btn.addEventListener("click", function (e) {
+    e.stopPropagation();
+    pop.classList.toggle("on");
+});
+document.addEventListener("click", function (e) {
+    if (!pop.classList.contains("on")) return;
+    if (e.target.closest("#palpop") || e.target.closest("#palbtn")) return;
+    pop.classList.remove("on");
+});
+document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") pop.classList.remove("on");
+});
+var saved = null;
+try { saved = localStorage.getItem("gbpal"); } catch (e) {}
+var init = PALETTES.filter(function (p) { return p.shortName === saved; })[0];
+applyPal(init || PALETTES[0], false);
 </script>
 </body>
 </html>
