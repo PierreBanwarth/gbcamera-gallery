@@ -5,6 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GB Camera Community Gallery</title>
 <meta name="description" content="Photos taken with the Game Boy Camera and published anonymously from the GBCamera Android Manager app.">
+<meta property="og:title" content="GB Camera Community Gallery">
+<meta property="og:description" content="Photos taken with the Game Boy Camera and published anonymously from the GBCamera Android Manager app.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://pierrebanwarth.github.io/gbcamera-gallery/">
+<meta property="og:site_name" content="GB Camera Community Gallery">
+<meta property="og:image" content="https://pierrebanwarth.github.io/gbcamera-gallery/og.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="GB Camera Community Gallery">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="GB Camera Community Gallery">
+<meta name="twitter:description" content="Photos taken with the Game Boy Camera and published anonymously from the GBCamera Android Manager app.">
+<meta name="twitter:image" content="https://pierrebanwarth.github.io/gbcamera-gallery/og.png">
 <link id="favlink" rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Crect width='16' height='16' fill='%230d0d0d'/%3E%3Crect x='2' y='2' width='5' height='5' fill='%23ffffff'/%3E%3Crect x='9' y='2' width='5' height='5' fill='%23aaaaaa'/%3E%3Crect x='2' y='9' width='5' height='5' fill='%23555555'/%3E%3Crect x='9' y='9' width='5' height='5' fill='%230d0d0d'/%3E%3C/svg%3E">
 <!--
   Theme: the shared gbcamera-design guideline — tokens (tokens/gb.css),
@@ -59,6 +72,20 @@ header h1 {
     color: var(--gb-white);
 }
 header p { margin: 0; font-size: 12px; color: var(--hint); }
+#langBtn {
+    margin-left: auto;
+    flex: 0 0 auto;
+    font-family: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 7px 11px;
+    background: var(--bg);
+    color: var(--text);
+    border: 2px solid var(--line);
+    cursor: pointer;
+}
+#langBtn:hover { border-color: var(--dmg); color: var(--dmg); }
 .bar {
     display: flex;
     flex-wrap: wrap;
@@ -95,6 +122,7 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     border: 2px solid var(--line);
     background: var(--card);
     cursor: pointer;
+    position: relative;
 }
 #mosaic figure:hover { border-color: var(--dmg); }
 #mosaic figure img {
@@ -103,6 +131,19 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     aspect-ratio: 160 / 144;
     object-fit: contain;
     background: var(--bg);
+}
+/* Featured star badge (mosaic overlay) */
+#mosaic .star {
+    position: absolute;
+    top: 5px;
+    left: 5px;
+    font-size: 12px;
+    line-height: 1;
+    padding: 3px 4px;
+    background: var(--bg);
+    border: 1px solid var(--dmg);
+    color: var(--dmg);
+    pointer-events: none;
 }
 /* Feed (insta) mode */
 #feed { max-width: 480px; margin: 0 auto; padding: 14px; }
@@ -115,6 +156,7 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     display: block;
     width: 100%;
     background: var(--bg);
+    cursor: pointer;
 }
 #feed .meta {
     display: flex;
@@ -123,8 +165,26 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     padding: 8px 10px;
 }
 #feed .title { flex: 1; font-size: 14px; font-weight: bold; color: var(--gb-white); overflow-wrap: anywhere; }
-#feed .date { font-size: 11px; color: var(--hint); }
-#feed button.like {
+#feed .star { color: var(--dmg); font-size: 14px; flex: 0 0 auto; }
+#feed .sub {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+    padding: 0 10px 8px;
+    font-size: 11px;
+    color: var(--hint);
+}
+#feed .sub .by { overflow-wrap: anywhere; }
+/* Small theme tag (feed sub-line and detail view) */
+.tag {
+    display: inline-block;
+    font-size: 11px;
+    padding: 1px 6px;
+    border: 1px solid var(--line);
+    color: var(--text);
+}
+button.like {
     font-family: inherit;
     font-size: 13px;
     background: var(--bg);
@@ -133,7 +193,7 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     padding: 4px 8px;
     cursor: pointer;
 }
-#feed button.like.on { border-color: var(--dmg); color: var(--dmg); }
+button.like.on { border-color: var(--dmg); color: var(--dmg); }
 #loadMore {
     display: block;
     margin: 0 auto 24px;
@@ -148,8 +208,8 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     cursor: pointer;
 }
 .status { text-align: center; padding: 30px 16px; font-size: 14px; color: var(--text-dim); }
-/* Lightbox */
-#lightbox {
+/* Photo detail modal (shareable via #p-<photo_id>) */
+#detail {
     position: fixed;
     inset: 0;
     background: rgba(0, 0, 0, .93);
@@ -159,12 +219,61 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     flex-direction: column;
     z-index: 20;
     padding: 20px;
+    overflow-y: auto;
 }
-#lightbox.show { display: flex; }
-#lightbox img { max-width: 100%; max-height: 78vh; background: var(--card); }
-#lightbox .caption { color: var(--text); margin-top: 12px; font-size: 14px; text-align: center; max-width: 600px; }
-#lightbox button {
-    margin-top: 12px;
+#detail.show { display: flex; }
+#detail img {
+    max-width: 100%;
+    max-height: 56vh;
+    background: var(--card);
+    border: 2px solid var(--line);
+}
+#detail .dbody {
+    margin-top: 14px;
+    text-align: center;
+    max-width: 600px;
+    width: 100%;
+}
+#detail .dtitle {
+    font-size: 16px;
+    font-weight: bold;
+    color: var(--gb-white);
+    overflow-wrap: anywhere;
+}
+#detail .dby { font-size: 12px; color: var(--hint); margin-top: 4px; overflow-wrap: anywhere; }
+#detail .dtags {
+    margin-top: 8px;
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+#detail .dtags .star { color: var(--dmg); font-size: 14px; }
+#detail button.like { margin-top: 12px; }
+#detail .dshare {
+    margin-top: 14px;
+    display: flex;
+    gap: 8px;
+    justify-content: center;
+    flex-wrap: wrap;
+}
+#detail .dshare a,
+#detail .dshare button {
+    font-family: inherit;
+    font-size: 12px;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    padding: 6px 10px;
+    background: var(--card);
+    border: 2px solid var(--line);
+    color: var(--dmg);
+    cursor: pointer;
+    text-decoration: none;
+}
+#detail .dshare a:hover,
+#detail .dshare button:hover { border-color: var(--dmg); }
+#detail .dclose {
+    margin-top: 16px;
     font-family: inherit;
     background: var(--card);
     border: 2px solid var(--line);
@@ -204,26 +313,40 @@ footer {
     <div class="brand">
         <span id="logo" aria-hidden="true"></span>
         <div>
-            <h1>GB Camera Community Gallery</h1>
-            <p>Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.</p>
+            <h1 data-i18n="h1">GB Camera Community Gallery</h1>
+            <p data-i18n="tagline">Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.</p>
         </div>
     </div>
+    <button id="langBtn" type="button">EN</button>
 </header>
 <div class="bar">
-    <button id="modeFeed" class="on">Feed</button>
-    <button id="modeMosaic">Mosaic</button>
+    <button id="modeFeed" class="on" data-i18n="modeFeed">Feed</button>
+    <button id="modeMosaic" data-i18n="modeMosaic">Mosaic</button>
     <span class="spacer"></span>
-    <button id="sortRecent" class="on">Recent</button>
-    <button id="sortLikes">Top likes</button>
+    <button id="sortRecent" class="on" data-i18n="sortRecent">Recent</button>
+    <button id="sortLikes" data-i18n="sortLikes">Top likes</button>
+    <button id="sortFeatured" data-i18n="sortFeatured">Featured</button>
 </div>
 <div id="status" class="status">Loading…</div>
 <div id="mosaic"></div>
 <div id="feed" hidden></div>
-<button id="loadMore" hidden>Load more</button>
-<div id="lightbox">
-    <img id="lightboxImg" alt="">
-    <div id="lightboxCaption" class="caption"></div>
-    <button id="lightboxClose">Close</button>
+<button id="loadMore" hidden data-i18n="loadMore">Load more</button>
+<div id="detail" role="dialog" aria-modal="true">
+    <img id="detailImg" alt="">
+    <div class="dbody">
+        <div id="detailTitle" class="dtitle"></div>
+        <div id="detailBy" class="dby"></div>
+        <div id="detailTags" class="dtags"></div>
+        <button id="detailLike" class="like" type="button"></button>
+        <div class="dshare">
+            <button id="detailCopy" type="button" data-i18n="copyLink">Copy link</button>
+            <button id="detailShare" type="button" data-i18n="shareNative" hidden>Share</button>
+            <a id="detailX" href="#" target="_blank" rel="noopener">X</a>
+            <a id="detailMasto" href="#" target="_blank" rel="noopener">Mastodon</a>
+            <a id="detailReddit" href="#" target="_blank" rel="noopener">Reddit</a>
+        </div>
+    </div>
+    <button id="detailClose" type="button" class="dclose" data-i18n="close">Close</button>
 </div>
 <button id="palbtn" type="button" title="Change the palette" aria-label="Change the palette">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
@@ -232,27 +355,109 @@ footer {
     </svg>
 </button>
 <div id="palpop">
-    <h4>Theme palette</h4>
+    <h4 id="palTitle" data-i18n="palTitle">Theme palette</h4>
     <div id="palpopGrid" class="palgrid"></div>
 </div>
-<footer>
-    Anonymous by design — no account, no username.
-    Photos published from the
-    <a href="https://github.com/PierreBanwarth/GBCamera-Android-Manager">GBCamera Android Manager</a> app.
-</footer>
+<footer id="footer"></footer>
 <script>
 (function () {
     "use strict";
     var API = "https://gbcam.pierrebanwarth.com";
     var PAGE_SIZE = 60;
 
+    /* FR/EN dictionary. EN keeps the original English strings; every
+       label (static and dynamic) goes through t() so the language
+       toggle re-renders the whole UI. */
+    var I18N = {
+        en: {
+            h1: "GB Camera Community Gallery",
+            tagline: "Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.",
+            modeFeed: "Feed",
+            modeMosaic: "Mosaic",
+            sortRecent: "Recent",
+            sortLikes: "Top likes",
+            sortFeatured: "Featured",
+            loadMore: "Load more",
+            close: "Close",
+            copyLink: "Copy link",
+            copied: "Copied!",
+            shareNative: "Share",
+            loading: "Loading…",
+            loadError: "Could not load the gallery ({msg}). The service may be offline.",
+            empty: "No photos published yet. Open the app, view a photo and press Publish.",
+            untitled: "Untitled",
+            photoAlt: "Game Boy photo",
+            like: "like",
+            liked: "liked",
+            featured: "Featured",
+            themeLabel: "Theme",
+            palTitle: "Theme palette",
+            palBtn: "Change the palette",
+            langTitle: "Passer en français",
+            footer: "Anonymous by design — no account, no username. Photos published from the <a href='https://github.com/PierreBanwarth/GBCamera-Android-Manager'>GBCamera Android Manager</a> app."
+        },
+        fr: {
+            h1: "Galerie communautaire GB Camera",
+            tagline: "Photos prises avec une Game Boy Camera, publiées anonymement depuis l'appli GBCamera Android Manager.",
+            modeFeed: "Fil",
+            modeMosaic: "Mosaïque",
+            sortRecent: "Récentes",
+            sortLikes: "Top likes",
+            sortFeatured: "À la une",
+            loadMore: "Charger plus",
+            close: "Fermer",
+            copyLink: "Copier le lien",
+            copied: "Copié !",
+            shareNative: "Partager",
+            loading: "Chargement…",
+            loadError: "Impossible de charger la galerie ({msg}). Le service est peut-être hors ligne.",
+            empty: "Aucune photo publiée pour l'instant. Ouvrez l'appli, regardez une photo et appuyez sur Publier.",
+            untitled: "Sans titre",
+            photoAlt: "Photo Game Boy",
+            like: "j'aime",
+            liked: "aimé",
+            featured: "À la une",
+            themeLabel: "Thème",
+            palTitle: "Palette de thème",
+            palBtn: "Changer la palette",
+            langTitle: "Switch to English",
+            footer: "Anonyme par conception — pas de compte, pas de pseudo. Photos publiées depuis l'appli <a href='https://github.com/PierreBanwarth/GBCamera-Android-Manager'>GBCamera Android Manager</a>."
+        }
+    };
+
+    function t(key, vars) {
+        var d = I18N[state.lang] || I18N.en;
+        var s = d[key] != null ? d[key] : I18N.en[key];
+        if (vars) {
+            Object.keys(vars).forEach(function (k) {
+                s = s.replace("{" + k + "}", vars[k]);
+            });
+        }
+        return s;
+    }
+
     var state = {
         mode: localStorage.getItem("gallery.mode") || "feed",
         sort: localStorage.getItem("gallery.sort") || "recent",
+        lang: (function () {
+            var saved = null;
+            try { saved = localStorage.getItem("gallery.lang"); } catch (e) {}
+            if (saved === "fr" || saved === "en") return saved;
+            return (navigator.language || "en").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+        })(),
         offset: 0,
         total: 0,
-        photos: []
+        photos: [],
+        detail: null,
+        shareUrl: ""
     };
+
+    /* Share-link anchor pending from the URL hash (#p-<photo_id>).
+       Opened as soon as the matching photo is loaded. */
+    var anchorId = (function () {
+        var h = location.hash || "";
+        return h.indexOf("#p-") === 0 && h.length > 3 ? h.slice(3) : null;
+    })();
 
     var el = {
         status: document.getElementById("status"),
@@ -263,10 +468,22 @@ footer {
         modeFeed: document.getElementById("modeFeed"),
         sortRecent: document.getElementById("sortRecent"),
         sortLikes: document.getElementById("sortLikes"),
-        lightbox: document.getElementById("lightbox"),
-        lightboxImg: document.getElementById("lightboxImg"),
-        lightboxCaption: document.getElementById("lightboxCaption"),
-        lightboxClose: document.getElementById("lightboxClose")
+        sortFeatured: document.getElementById("sortFeatured"),
+        langBtn: document.getElementById("langBtn"),
+        footer: document.getElementById("footer"),
+        palBtn: document.getElementById("palbtn"),
+        detail: document.getElementById("detail"),
+        detailImg: document.getElementById("detailImg"),
+        detailTitle: document.getElementById("detailTitle"),
+        detailBy: document.getElementById("detailBy"),
+        detailTags: document.getElementById("detailTags"),
+        detailLike: document.getElementById("detailLike"),
+        detailCopy: document.getElementById("detailCopy"),
+        detailShare: document.getElementById("detailShare"),
+        detailX: document.getElementById("detailX"),
+        detailMasto: document.getElementById("detailMasto"),
+        detailReddit: document.getElementById("detailReddit"),
+        detailClose: document.getElementById("detailClose")
     };
 
     function clientId() {
@@ -294,6 +511,13 @@ footer {
 
     function hasLiked(id) { return likedIds().indexOf(id) !== -1; }
 
+    /* New v2 fields are optional: treat anything missing as empty/false
+       so the page keeps working against the current API. */
+    function displayName(p) { return p && typeof p.display_name === "string" ? p.display_name : ""; }
+    function paletteName(p) { return p && typeof p.palette === "string" ? p.palette : ""; }
+    function themeName(p) { return p && typeof p.theme === "string" ? p.theme : ""; }
+    function isFeatured(p) { return !!(p && p.featured); }
+
     function apiUrl() {
         return API + "/api/gallery/photos?limit=" + PAGE_SIZE +
             "&offset=" + state.offset + "&sort=" + state.sort;
@@ -301,7 +525,7 @@ footer {
 
     function fetchPage(reset) {
         if (reset) { state.offset = 0; state.photos = []; state.total = 0; }
-        el.status.textContent = "Loading…";
+        el.status.textContent = t("loading");
         el.status.hidden = false;
         fetch(apiUrl())
             .then(function (r) {
@@ -316,9 +540,29 @@ footer {
                 render();
             })
             .catch(function (e) {
-                el.status.textContent = "Could not load the gallery (" + e.message + "). The service may be offline.";
+                el.status.textContent = t("loadError", { msg: e.message });
                 el.status.hidden = false;
                 el.loadMore.hidden = true;
+            });
+    }
+
+    function likeLabel(p) {
+        return "+" + p.likes + " " + t(hasLiked(p.id) ? "liked" : "like");
+    }
+
+    function syncLikeButtons(photoId) {
+        var p = null;
+        for (var i = 0; i < state.photos.length; i++) {
+            if (state.photos[i].id === photoId) { p = state.photos[i]; break; }
+        }
+        if (!p) return;
+        Array.prototype.forEach.call(
+            document.querySelectorAll("button.like[data-id]"),
+            function (b) {
+                if (b.getAttribute("data-id") === photoId) {
+                    b.textContent = likeLabel(p);
+                    b.classList.toggle("on", hasLiked(photoId));
+                }
             });
     }
 
@@ -336,16 +580,50 @@ footer {
                 for (var i = 0; i < state.photos.length; i++) {
                     if (state.photos[i].id === photoId) state.photos[i].likes = data.likes;
                 }
-                onDone(data.likes);
+                syncLikeButtons(photoId);
+                if (onDone) onDone(data.likes);
             })
-            .catch(function () { onDone(null); });
+            .catch(function () { if (onDone) onDone(null); });
     }
 
     function fmtDate(iso) {
         try {
             var d = new Date(iso + (iso.endsWith("Z") ? "" : "Z"));
-            return d.toLocaleDateString();
+            return d.toLocaleDateString(state.lang === "fr" ? "fr-FR" : undefined);
         } catch (e) { return ""; }
+    }
+
+    function starBadge() {
+        var s = document.createElement("span");
+        s.className = "star";
+        s.textContent = "★";
+        s.title = t("featured");
+        return s;
+    }
+
+    function themeTag(p) {
+        var tag = document.createElement("span");
+        tag.className = "tag";
+        tag.textContent = themeName(p);
+        tag.title = t("themeLabel");
+        return tag;
+    }
+
+    function bylineParts(p) {
+        var parts = [];
+        if (displayName(p)) parts.push("@" + displayName(p));
+        parts.push(fmtDate(p.created_at));
+        if (paletteName(p)) parts.push(paletteName(p));
+        return parts;
+    }
+
+    function mosaicTooltip(p) {
+        var parts = [p.title || t("untitled")];
+        if (displayName(p)) parts.push("@" + displayName(p));
+        parts.push(fmtDate(p.created_at));
+        if (paletteName(p)) parts.push(paletteName(p));
+        if (themeName(p)) parts.push("#" + themeName(p));
+        return parts.join(" · ");
     }
 
     function render() {
@@ -353,22 +631,25 @@ footer {
         el.mosaic.innerHTML = "";
         el.feed.innerHTML = "";
         if (!photos.length) {
-            el.status.textContent = "No photos published yet. Open the app, view a photo and press Publish.";
+            el.status.textContent = t("empty");
             el.status.hidden = false;
         }
         if (state.mode === "mosaic") {
             el.mosaic.hidden = false;
             el.feed.hidden = true;
-            // Photo grid only — details (title, likes, date) live in the
-            // lightbox on click.
+            // Photo grid only — details live in the detail modal on
+            // click; the new v2 fields appear in the tooltip.
             photos.forEach(function (p) {
                 var fig = document.createElement("figure");
+                fig.id = "p-" + p.id;
+                fig.title = mosaicTooltip(p);
+                if (isFeatured(p)) fig.appendChild(starBadge());
                 var img = document.createElement("img");
                 img.loading = "lazy";
                 img.src = API + p.image_url;
-                img.alt = p.title || "Game Boy photo";
+                img.alt = p.title || t("photoAlt");
                 fig.appendChild(img);
-                fig.addEventListener("click", function () { openLightbox(p); });
+                fig.addEventListener("click", function () { openDetail(p); });
                 el.mosaic.appendChild(fig);
             });
         } else {
@@ -376,55 +657,167 @@ footer {
             el.feed.hidden = false;
             photos.forEach(function (p) {
                 var art = document.createElement("article");
+                art.id = "p-" + p.id;
                 var img = document.createElement("img");
                 img.loading = "lazy";
                 img.src = API + p.image_url;
-                img.alt = p.title || "Game Boy photo";
+                img.alt = p.title || t("photoAlt");
+                img.addEventListener("click", function () { openDetail(p); });
                 var meta = document.createElement("div");
                 meta.className = "meta";
+                if (isFeatured(p)) meta.appendChild(starBadge());
                 var title = document.createElement("div");
                 title.className = "title";
-                title.textContent = p.title || "Untitled";
-                var date = document.createElement("div");
-                date.className = "date";
-                date.textContent = fmtDate(p.created_at);
+                title.textContent = p.title || t("untitled");
                 var btn = document.createElement("button");
                 btn.className = "like" + (hasLiked(p.id) ? " on" : "");
-                btn.textContent = "+" + p.likes + (hasLiked(p.id) ? " liked" : " like");
+                btn.type = "button";
+                btn.setAttribute("data-id", p.id);
+                btn.textContent = likeLabel(p);
                 btn.addEventListener("click", function () {
                     btn.disabled = true;
                     like(p.id, function (likes) {
                         btn.disabled = false;
                         if (likes === null) return;
-                        btn.textContent = "+" + likes + " liked";
                         btn.classList.add("on");
                     });
                 });
                 meta.appendChild(title);
-                meta.appendChild(date);
                 meta.appendChild(btn);
+                var sub = document.createElement("div");
+                sub.className = "sub";
+                var by = document.createElement("span");
+                by.className = "by";
+                by.textContent = bylineParts(p).join(" · ");
+                sub.appendChild(by);
+                if (themeName(p)) sub.appendChild(themeTag(p));
                 art.appendChild(img);
                 art.appendChild(meta);
+                art.appendChild(sub);
                 el.feed.appendChild(art);
             });
         }
         el.loadMore.hidden = state.offset >= state.total || !photos.length;
+        maybeOpenAnchor();
     }
 
-    function openLightbox(p) {
-        el.lightboxImg.src = API + p.image_url;
-        el.lightboxImg.alt = p.title || "Game Boy photo";
-        el.lightboxCaption.textContent =
-            (p.title ? p.title + " — " : "") + "+" + p.likes + " likes, " + fmtDate(p.created_at);
-        el.lightbox.classList.add("show");
+    /* ---- photo detail modal (shareable per-photo view) ---- */
+
+    function shareUrlFor(photoId) {
+        return API + "/gallery/photo/" + encodeURIComponent(photoId);
     }
 
-    el.lightboxClose.addEventListener("click", function () {
-        el.lightbox.classList.remove("show");
+    function paintDetail() {
+        var p = state.detail;
+        if (!p) return;
+        el.detailImg.src = API + p.image_url;
+        el.detailImg.alt = p.title || t("photoAlt");
+        el.detailTitle.textContent = p.title || t("untitled");
+        el.detailBy.textContent = bylineParts(p).join(" · ");
+        el.detailTags.innerHTML = "";
+        if (isFeatured(p)) el.detailTags.appendChild(starBadge());
+        if (themeName(p)) el.detailTags.appendChild(themeTag(p));
+        el.detailLike.className = "like" + (hasLiked(p.id) ? " on" : "");
+        el.detailLike.setAttribute("data-id", p.id);
+        el.detailLike.textContent = likeLabel(p);
+        state.shareUrl = shareUrlFor(p.id);
+        var shareText = p.title || t("untitled");
+        el.detailShare.hidden = !navigator.share;
+        el.detailX.href = "https://twitter.com/intent/tweet?url=" +
+            encodeURIComponent(state.shareUrl) + "&text=" + encodeURIComponent(shareText);
+        el.detailMasto.href = "https://mastodonshare.com/?url=" + encodeURIComponent(state.shareUrl);
+        el.detailReddit.href = "https://www.reddit.com/submit?url=" +
+            encodeURIComponent(state.shareUrl) + "&title=" + encodeURIComponent(shareText);
+    }
+
+    function openDetail(p) {
+        state.detail = p;
+        // Make the URL shareable: #p-<photo_id> (prefix avoids uuid/CSS
+        // id collisions). replaceState keeps the back button clean.
+        try { history.replaceState(null, "", "#p-" + p.id); } catch (e) {}
+        paintDetail();
+        el.detail.classList.add("show");
+    }
+
+    function closeDetail() {
+        el.detail.classList.remove("show");
+        state.detail = null;
+        state.shareUrl = "";
+    }
+
+    /* Open the photo targeted by the incoming #p-<photo_id> hash as
+       soon as it appears in the loaded pages, then scroll to its card. */
+    function maybeOpenAnchor() {
+        if (!anchorId) return;
+        var target = document.getElementById("p-" + anchorId);
+        if (!target) return;
+        var photo = null;
+        for (var i = 0; i < state.photos.length; i++) {
+            if (state.photos[i].id === anchorId) { photo = state.photos[i]; break; }
+        }
+        if (!photo) return;
+        var id = anchorId;
+        anchorId = null;
+        try { target.scrollIntoView({ block: "center" }); } catch (e) {}
+        openDetail(photo);
+        // keep the hash (shareable); just make sure it matches
+        if (location.hash !== "#p-" + id) {
+            try { history.replaceState(null, "", "#p-" + id); } catch (e) {}
+        }
+    }
+
+    el.detailLike.addEventListener("click", function () {
+        if (!state.detail) return;
+        var btn = el.detailLike;
+        btn.disabled = true;
+        like(state.detail.id, function (likes) {
+            btn.disabled = false;
+            if (likes !== null) btn.classList.add("on");
+        });
     });
-    el.lightbox.addEventListener("click", function (e) {
-        if (e.target === el.lightbox) el.lightbox.classList.remove("show");
+
+    el.detailCopy.addEventListener("click", function () {
+        var url = state.shareUrl;
+        if (!url) return;
+        function feedback() {
+            el.detailCopy.textContent = t("copied");
+            setTimeout(function () { el.detailCopy.textContent = t("copyLink"); }, 1500);
+        }
+        function fallback() {
+            var ta = document.createElement("textarea");
+            ta.value = url;
+            ta.style.position = "fixed";
+            ta.style.opacity = "0";
+            document.body.appendChild(ta);
+            ta.select();
+            try { document.execCommand("copy"); feedback(); } catch (e) {}
+            document.body.removeChild(ta);
+        }
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(url).then(feedback, fallback);
+        } else {
+            fallback();
+        }
     });
+
+    el.detailShare.addEventListener("click", function () {
+        if (!navigator.share || !state.detail) return;
+        navigator.share({
+            title: t("h1"),
+            text: state.detail.title || t("untitled"),
+            url: state.shareUrl
+        }).catch(function () {});
+    });
+
+    el.detailClose.addEventListener("click", closeDetail);
+    el.detail.addEventListener("click", function (e) {
+        if (e.target === el.detail) closeDetail();
+    });
+    document.addEventListener("keydown", function (e) {
+        if (e.key === "Escape" && el.detail.classList.contains("show")) closeDetail();
+    });
+
+    /* ---- mode / sort / language ---- */
 
     function setMode(mode) {
         state.mode = mode;
@@ -439,15 +832,43 @@ footer {
         try { localStorage.setItem("gallery.sort", sort); } catch (e) {}
         el.sortRecent.classList.toggle("on", sort === "recent");
         el.sortLikes.classList.toggle("on", sort === "likes");
+        el.sortFeatured.classList.toggle("on", sort === "featured");
         fetchPage(true);
+    }
+
+    function applyLang() {
+        document.documentElement.lang = state.lang;
+        document.title = t("h1");
+        Array.prototype.forEach.call(
+            document.querySelectorAll("[data-i18n]"),
+            function (node) { node.textContent = t(node.getAttribute("data-i18n")); });
+        el.footer.innerHTML = t("footer");
+        el.detail.setAttribute("aria-label", t("h1"));
+        el.langBtn.textContent = state.lang === "fr" ? "EN" : "FR";
+        el.langBtn.title = t("langTitle");
+        el.palBtn.title = t("palBtn");
+        el.palBtn.setAttribute("aria-label", t("palBtn"));
+        if (state.detail) paintDetail();
+    }
+
+    function setLang(lang) {
+        state.lang = lang;
+        try { localStorage.setItem("gallery.lang", lang); } catch (e) {}
+        applyLang();
+        render();
     }
 
     el.modeMosaic.addEventListener("click", function () { setMode("mosaic"); });
     el.modeFeed.addEventListener("click", function () { setMode("feed"); });
     el.sortRecent.addEventListener("click", function () { setSort("recent"); });
     el.sortLikes.addEventListener("click", function () { setSort("likes"); });
+    el.sortFeatured.addEventListener("click", function () { setSort("featured"); });
+    el.langBtn.addEventListener("click", function () {
+        setLang(state.lang === "fr" ? "en" : "fr");
+    });
     el.loadMore.addEventListener("click", function () { fetchPage(false); });
 
+    applyLang();
     setMode(state.mode);
     setSort(state.sort);
 })();
