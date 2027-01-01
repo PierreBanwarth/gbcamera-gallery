@@ -341,9 +341,6 @@ footer {
         <div class="dshare">
             <button id="detailCopy" type="button" data-i18n="copyLink">Copy link</button>
             <button id="detailShare" type="button" data-i18n="shareNative" hidden>Share</button>
-            <a id="detailX" href="#" target="_blank" rel="noopener">X</a>
-            <a id="detailMasto" href="#" target="_blank" rel="noopener">Mastodon</a>
-            <a id="detailReddit" href="#" target="_blank" rel="noopener">Reddit</a>
         </div>
     </div>
     <button id="detailClose" type="button" class="dclose" data-i18n="close">Close</button>
@@ -480,9 +477,6 @@ footer {
         detailLike: document.getElementById("detailLike"),
         detailCopy: document.getElementById("detailCopy"),
         detailShare: document.getElementById("detailShare"),
-        detailX: document.getElementById("detailX"),
-        detailMasto: document.getElementById("detailMasto"),
-        detailReddit: document.getElementById("detailReddit"),
         detailClose: document.getElementById("detailClose")
     };
 
@@ -721,13 +715,7 @@ footer {
         el.detailLike.setAttribute("data-id", p.id);
         el.detailLike.textContent = likeLabel(p);
         state.shareUrl = shareUrlFor(p.id);
-        var shareText = p.title || t("untitled");
         el.detailShare.hidden = !navigator.share;
-        el.detailX.href = "https://twitter.com/intent/tweet?url=" +
-            encodeURIComponent(state.shareUrl) + "&text=" + encodeURIComponent(shareText);
-        el.detailMasto.href = "https://mastodonshare.com/?url=" + encodeURIComponent(state.shareUrl);
-        el.detailReddit.href = "https://www.reddit.com/submit?url=" +
-            encodeURIComponent(state.shareUrl) + "&title=" + encodeURIComponent(shareText);
     }
 
     function openDetail(p) {
