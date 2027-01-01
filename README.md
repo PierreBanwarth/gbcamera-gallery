@@ -9,8 +9,8 @@ GBCamera Android Manager app (voluntary pseudo, no accounts).
 - Two display modes (mosaic / insta-like feed) and three sorts
   (recent / top likes / featured), persisted in localStorage.
 - Photo detail view: big pixelated image, title, @pseudo, date,
-  palette, theme tag, and share actions (copy link, native share,
-  X / Mastodon / Reddit) using the collector's per-photo share page
+  palette, theme tag, and minimal share actions (copy link, native
+  share) using the collector's per-photo share page
   `https://gbcam.pierrebanwarth.com/gallery/photo/<id>`.
 - Shareable anchors: every photo has `#p-<id>`; opening a detail
   updates the URL, and a hash on load opens and scrolls to the photo.
