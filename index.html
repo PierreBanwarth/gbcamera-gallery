@@ -144,6 +144,51 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     background: var(--bg);
     cursor: pointer;
 }
+#feed video,
+#mosaic video {
+    display: block;
+    width: 100%;
+    background: var(--bg);
+    cursor: pointer;
+}
+#feed .media,
+#mosaic .media { position: relative; }
+#mosaic figure video {
+    aspect-ratio: 160 / 144;
+    object-fit: contain;
+}
+/* Play affordance over feed/mosaic videos: no poster exists, so the
+   muted, non-playing <video> element itself is the thumbnail and the
+   badge signals that it plays (full controls in the detail view). */
+.vbadge {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    transform: translate(-50%, -50%);
+    width: 46px;
+    height: 46px;
+    border: 2px solid var(--gb-white);
+    border-radius: 8px;
+    background: rgba(0, 0, 0, .45);
+    color: var(--gb-white);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 16px;
+    pointer-events: none;
+}
+/* "+N" badge on multi-media posts in mosaic mode (first media shown) */
+.mbadge {
+    position: absolute;
+    top: 6px;
+    right: 6px;
+    background: rgba(0, 0, 0, .6);
+    border: 1px solid var(--gb-white);
+    color: var(--gb-white);
+    font-size: 11px;
+    padding: 1px 6px;
+    pointer-events: none;
+}
 #feed .meta {
     display: flex;
     align-items: center;
@@ -183,7 +228,7 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     cursor: pointer;
 }
 .status { text-align: center; padding: 30px 16px; font-size: 14px; color: var(--text-dim); }
-/* Photo detail modal (shareable via #p-<photo_id>) */
+/* Post detail modal (shareable via #post-<post_id> / legacy #p-<photo_id>) */
 #detail {
     position: fixed;
     inset: 0;
@@ -197,7 +242,15 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     overflow-y: auto;
 }
 #detail.show { display: flex; }
-#detail img {
+#detailMedia {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    max-width: 100%;
+}
+#detailMedia img,
+#detailMedia video {
     max-width: 100%;
     max-height: 56vh;
     background: var(--card);
@@ -303,7 +356,7 @@ footer {
 <div id="feed" hidden></div>
 <button id="loadMore" hidden data-i18n="loadMore">Load more</button>
 <div id="detail" role="dialog" aria-modal="true">
-    <img id="detailImg" alt="">
+    <div id="detailMedia"></div>
     <div class="dbody">
         <div id="detailTitle" class="dtitle"></div>
         <div id="detailBy" class="dby"></div>
@@ -331,7 +384,8 @@ footer {
 (function () {
     "use strict";
     var API = "https://gbcam.pierrebanwarth.com";
-    var PAGE_SIZE = 60;
+    var PAGE_SIZE_POSTS = 30;  // posts v2: limit 1..30, newest first
+    var PAGE_SIZE_PHOTOS = 60; // legacy photos API (fallback)
 
     /* FR/EN dictionary. EN keeps the original English strings; every
        label (static and dynamic) goes through t() so the language
@@ -349,9 +403,10 @@ footer {
             shareNative: "Share",
             loading: "Loading…",
             loadError: "Could not load the gallery ({msg}). The service may be offline.",
-            empty: "No photos published yet. Open the app, view a photo and press Publish.",
+            empty: "Nothing published yet. Open the app, view a photo and press Publish.",
             untitled: "Untitled",
             photoAlt: "Game Boy photo",
+            videoAlt: "Game Boy video",
             likesOne: "1 like",
             likesMany: "{n} likes",
             themeLabel: "Theme",
@@ -372,9 +427,10 @@ footer {
             shareNative: "Partager",
             loading: "Chargement…",
             loadError: "Impossible de charger la galerie ({msg}). Le service est peut-être hors ligne.",
-            empty: "Aucune photo publiée pour l'instant. Ouvrez l'appli, regardez une photo et appuyez sur Publier.",
+            empty: "Rien de publié pour l'instant. Ouvrez l'appli, regardez une photo et appuyez sur Publier.",
             untitled: "Sans titre",
             photoAlt: "Photo Game Boy",
+            videoAlt: "Vidéo Game Boy",
             likesOne: "1 j'aime",
             likesMany: "{n} j'aime",
             themeLabel: "Thème",
@@ -406,16 +462,22 @@ footer {
         })(),
         offset: 0,
         total: 0,
-        photos: [],
+        source: null, // "posts" (v2) or "photos" (legacy fallback)
+        posts: [],
         detail: null,
         shareUrl: ""
     };
 
-    /* Share-link anchor pending from the URL hash (#p-<photo_id>).
-       Opened as soon as the matching photo is loaded. */
-    var anchorId = (function () {
+    /* Share-link anchor pending from the URL hash. Two schemes:
+       - #post-<post_id>  (posts v2)
+       - #p-<photo_id>    (legacy photo links: resolved to the wrapped
+         post via post id or any item id, when the feed exposes it)
+       Opened as soon as the matching post is loaded. */
+    var anchor = (function () {
         var h = location.hash || "";
-        return h.indexOf("#p-") === 0 && h.length > 3 ? h.slice(3) : null;
+        if (h.indexOf("#post-") === 0 && h.length > 6) return { kind: "post", id: h.slice(6) };
+        if (h.indexOf("#p-") === 0 && h.length > 3) return { kind: "photo", id: h.slice(3) };
+        return null;
     })();
 
     var el = {
@@ -429,7 +491,7 @@ footer {
         footer: document.getElementById("footer"),
         palBtn: document.getElementById("palbtn"),
         detail: document.getElementById("detail"),
-        detailImg: document.getElementById("detailImg"),
+        detailMedia: document.getElementById("detailMedia"),
         detailTitle: document.getElementById("detailTitle"),
         detailBy: document.getElementById("detailBy"),
         detailTags: document.getElementById("detailTags"),
@@ -442,30 +504,96 @@ footer {
     /* New v2 fields are optional: treat anything missing as empty/false
        so the page keeps working against the current API. */
     function displayName(p) { return p && typeof p.display_name === "string" ? p.display_name : ""; }
-    function paletteName(p) { return p && typeof p.palette === "string" ? p.palette : ""; }
     function themeName(p) { return p && typeof p.theme === "string" ? p.theme : ""; }
 
-    /* Single chronological feed: publication order, newest first
-       (sort=recent is the collector's newest-first order; the sort
-       tabs are gone, this is the only ordering). */
-    function apiUrl() {
-        return API + "/api/gallery/photos?limit=" + PAGE_SIZE +
-            "&offset=" + state.offset + "&sort=recent";
+    function absUrl(u) {
+        return typeof u === "string" && u.indexOf("http") === 0 ? u : API + u;
+    }
+
+    /* Normalized post shape used everywhere in the page:
+       {id,title,display_name,theme,created_at,likes,
+        items:[{id,kind:"photo"|"video",palette,url}],share}
+       - posts v2 API: mapped as-is (media URLs are relative to the
+         collector; share_url points at /gallery/post/<pid>).
+       - legacy photos API: each photo is wrapped as a single-item
+         post (graceful degradation while the server is not updated).
+    */
+    function normalizePost(raw) {
+        var items = Array.isArray(raw.items) ? raw.items : [];
+        return {
+            id: raw.id,
+            title: raw.title || "",
+            display_name: displayName(raw),
+            theme: themeName(raw),
+            created_at: raw.created_at,
+            likes: typeof raw.likes === "number" ? raw.likes : 0,
+            items: items.map(function (it) {
+                return {
+                    id: it.id,
+                    kind: it.kind === "video" ? "video" : "photo",
+                    palette: it && typeof it.palette === "string" ? it.palette : "",
+                    url: absUrl(it.url)
+                };
+            }),
+            share: raw.share_url ? absUrl(raw.share_url) : ""
+        };
+    }
+
+    function legacyPhotoToPost(p) {
+        return {
+            id: p.id,
+            title: p.title || "",
+            display_name: displayName(p),
+            theme: themeName(p),
+            created_at: p.created_at,
+            likes: typeof p.likes === "number" ? p.likes : 0,
+            items: [{
+                id: p.id,
+                kind: "photo",
+                palette: typeof p.palette === "string" ? p.palette : "",
+                url: absUrl(p.image_url)
+            }],
+            share: API + "/gallery/photo/" + encodeURIComponent(p.id)
+        };
+    }
+
+    /* Single chronological feed: publication order, newest first.
+       Primary source is the posts v2 API; a 404 means the server is
+       not updated yet and we fall back to the legacy photos API. */
+    function feedUrl() {
+        if (state.source === "photos") {
+            return API + "/api/gallery/photos?limit=" + PAGE_SIZE_PHOTOS +
+                "&offset=" + state.offset + "&sort=recent";
+        }
+        return API + "/api/gallery/posts?limit=" + PAGE_SIZE_POSTS +
+            "&offset=" + state.offset;
     }
 
     function fetchPage(reset) {
-        if (reset) { state.offset = 0; state.photos = []; state.total = 0; }
+        if (reset) { state.offset = 0; state.posts = []; state.total = 0; }
         el.status.textContent = t("loading");
         el.status.hidden = false;
-        fetch(apiUrl())
+        fetch(feedUrl())
             .then(function (r) {
+                if (r.status === 404 && state.source !== "photos") {
+                    // Server not updated to posts v2 yet: retry against
+                    // the legacy photos API (single-item posts).
+                    state.source = "photos";
+                    return fetchPage(reset);
+                }
                 if (!r.ok) throw new Error("HTTP " + r.status);
                 return r.json();
             })
             .then(function (data) {
-                state.total = data.total;
-                data.photos.forEach(function (p) { state.photos.push(p); });
-                state.offset += data.photos.length;
+                if (state.source !== "photos") state.source = "posts";
+                state.total = data.total || 0;
+                var list = state.source === "photos" ? (data.photos || []) : (data.posts || []);
+                list.forEach(function (raw) {
+                    state.posts.push(state.source === "photos"
+                        ? legacyPhotoToPost(raw)
+                        : normalizePost(raw));
+                });
+                state.offset += list.length;
                 el.status.hidden = true;
                 render();
             })
@@ -497,6 +625,13 @@ footer {
         return tag;
     }
 
+    /* Palette is per media item now; the byline shows the palette of
+       the post's first item (the post-level summary). */
+    function paletteName(p) {
+        return p.items && p.items[0] && typeof p.items[0].palette === "string"
+            ? p.items[0].palette : "";
+    }
+
     function bylineParts(p) {
         var parts = [];
         if (displayName(p)) parts.push("@" + displayName(p));
@@ -511,45 +646,83 @@ footer {
         parts.push(fmtDate(p.created_at));
         if (paletteName(p)) parts.push(paletteName(p));
         if (themeName(p)) parts.push("#" + themeName(p));
+        var extra = p.items.length - 1;
+        if (extra > 0) parts.push("+" + extra);
         return parts.join(" · ");
     }
 
+    /* Build one media node.
+       - Feed/mosaic: photos open the detail on click; videos are
+         muted, non-playing thumbnails (the element itself, no poster
+         exists) with a play badge — click opens the detail.
+       - Detail: videos get full controls. */
+    function mediaNode(item, post, detail) {
+        var wrap = document.createElement("div");
+        wrap.className = "media";
+        if (item.kind === "video") {
+            var v = document.createElement("video");
+            v.src = item.url;
+            v.setAttribute("playsinline", "");
+            v.preload = "metadata";
+            v.setAttribute("aria-label", post.title || t("videoAlt"));
+            if (detail) {
+                v.controls = true;
+            } else {
+                v.muted = true;
+                var badge = document.createElement("span");
+                badge.className = "vbadge";
+                badge.textContent = "\u25B6";
+                wrap.appendChild(badge);
+                wrap.addEventListener("click", function () { openDetail(post); });
+            }
+            wrap.appendChild(v);
+        } else {
+            var img = document.createElement("img");
+            img.loading = "lazy";
+            img.src = item.url;
+            img.alt = post.title || t("photoAlt");
+            if (!detail) img.addEventListener("click", function () { openDetail(post); });
+            wrap.appendChild(img);
+        }
+        return wrap;
+    }
+
     function render() {
-        var photos = state.photos;
+        var posts = state.posts;
         el.mosaic.innerHTML = "";
         el.feed.innerHTML = "";
-        if (!photos.length) {
+        if (!posts.length) {
             el.status.textContent = t("empty");
             el.status.hidden = false;
         }
         if (state.mode === "mosaic") {
             el.mosaic.hidden = false;
             el.feed.hidden = true;
-            // Photo grid only — details live in the detail modal on
-            // click; the new v2 fields appear in the tooltip.
-            photos.forEach(function (p) {
+            // Mosaic: first media only; multi-media posts get a "+N"
+            // badge. Details live in the detail modal on click.
+            posts.forEach(function (p) {
                 var fig = document.createElement("figure");
-                fig.id = "p-" + p.id;
+                fig.id = "post-" + p.id;
                 fig.title = mosaicTooltip(p);
-                var img = document.createElement("img");
-                img.loading = "lazy";
-                img.src = API + p.image_url;
-                img.alt = p.title || t("photoAlt");
-                fig.appendChild(img);
-                fig.addEventListener("click", function () { openDetail(p); });
+                if (p.items.length) fig.appendChild(mediaNode(p.items[0], p, false));
+                if (p.items.length > 1) {
+                    var more = document.createElement("span");
+                    more.className = "mbadge";
+                    more.textContent = "+" + (p.items.length - 1);
+                    fig.appendChild(more);
+                }
                 el.mosaic.appendChild(fig);
             });
         } else {
             el.mosaic.hidden = true;
             el.feed.hidden = false;
-            photos.forEach(function (p) {
+            // Feed: post card with all its media in order.
+            posts.forEach(function (p) {
                 var art = document.createElement("article");
-                art.id = "p-" + p.id;
-                var img = document.createElement("img");
-                img.loading = "lazy";
-                img.src = API + p.image_url;
-                img.alt = p.title || t("photoAlt");
-                img.addEventListener("click", function () { openDetail(p); });
+                art.id = "post-" + p.id;
+                p.items.forEach(function (it) {
+                    art.appendChild(mediaNode(it, p, false));
+                });
                 var meta = document.createElement("div");
                 meta.className = "meta";
                 var title = document.createElement("div");
@@ -563,42 +736,45 @@ footer {
                 by.textContent = bylineParts(p).join(" · ");
                 sub.appendChild(by);
                 if (themeName(p)) sub.appendChild(themeTag(p));
-                art.appendChild(img);
                 art.appendChild(meta);
                 art.appendChild(sub);
                 el.feed.appendChild(art);
             });
         }
-        el.loadMore.hidden = state.offset >= state.total || !photos.length;
+        el.loadMore.hidden = state.offset >= state.total || !posts.length;
         maybeOpenAnchor();
     }
 
-    /* ---- photo detail modal (shareable per-photo view) ---- */
+    /* ---- post detail modal (shareable per-post view) ---- */
 
-    function shareUrlFor(photoId) {
-        return API + "/gallery/photo/" + encodeURIComponent(photoId);
+    function shareUrlFor(post) {
+        // Collector share page: /gallery/post/<pid> (posts v2), or the
+        // legacy /gallery/photo/<id> when running on the fallback feed.
+        return post.share || API + "/gallery/post/" + encodeURIComponent(post.id);
     }
 
     function paintDetail() {
         var p = state.detail;
         if (!p) return;
-        el.detailImg.src = API + p.image_url;
-        el.detailImg.alt = p.title || t("photoAlt");
+        el.detailMedia.innerHTML = "";
+        p.items.forEach(function (it) {
+            el.detailMedia.appendChild(mediaNode(it, p, true));
+        });
         el.detailTitle.textContent = p.title || t("untitled");
         el.detailBy.textContent = bylineParts(p).join(" · ");
         el.detailTags.innerHTML = "";
         if (themeName(p)) el.detailTags.appendChild(themeTag(p));
-        el.detailLikes.textContent =
-            (typeof p.likes === "number" && p.likes > 0) ? likeCountLabel(p.likes) : "";
-        state.shareUrl = shareUrlFor(p.id);
+        el.detailLikes.textContent = p.likes > 0 ? likeCountLabel(p.likes) : "";
+        state.shareUrl = shareUrlFor(p);
         el.detailShare.hidden = !navigator.share;
     }
 
     function openDetail(p) {
         state.detail = p;
-        // Make the URL shareable: #p-<photo_id> (prefix avoids uuid/CSS
-        // id collisions). replaceState keeps the back button clean.
-        try { history.replaceState(null, "", "#p-" + p.id); } catch (e) {}
+        // Make the URL shareable: #post-<post_id> (prefix avoids
+        // uuid/CSS id collisions). replaceState keeps the back button
+        // clean.
+        try { history.replaceState(null, "", "#post-" + p.id); } catch (e) {}
         paintDetail();
         el.detail.classList.add("show");
     }
@@ -609,24 +785,42 @@ footer {
         state.shareUrl = "";
     }
 
-    /* Open the photo targeted by the incoming #p-<photo_id> hash as
-       soon as it appears in the loaded pages, then scroll to its card. */
-    function maybeOpenAnchor() {
-        if (!anchorId) return;
-        var target = document.getElementById("p-" + anchorId);
-        if (!target) return;
-        var photo = null;
-        for (var i = 0; i < state.photos.length; i++) {
-            if (state.photos[i].id === anchorId) { photo = state.photos[i]; break; }
+    /* Resolve the incoming anchor to a loaded post: #post-<post_id>
+       directly; legacy #p-<photo_id> via post id or via any item id
+       (wrapped single-photo posts keep the photo id as the item id,
+       so old share links keep working when the feed exposes it). */
+    function findPostForAnchor(a) {
+        if (!a) return null;
+        for (var i = 0; i < state.posts.length; i++) {
+            var p = state.posts[i];
+            if (p.id === a.id) return p;
+            if (a.kind === "photo") {
+                for (var j = 0; j < p.items.length; j++) {
+                    if (p.items[j].id === a.id) return p;
+                }
+            }
         }
-        if (!photo) return;
-        var id = anchorId;
-        anchorId = null;
-        try { target.scrollIntoView({ block: "center" }); } catch (e) {}
-        openDetail(photo);
-        // keep the hash (shareable); just make sure it matches
-        if (location.hash !== "#p-" + id) {
-            try { history.replaceState(null, "", "#p-" + id); } catch (e) {}
+        return null;
+    }
+
+    /* Open the post targeted by the incoming hash as soon as it
+       appears in the loaded pages, scroll to its card, and normalize
+       the URL to the v2 post anchor. */
+    function maybeOpenAnchor() {
+        if (!anchor) return;
+        var post = findPostForAnchor(anchor);
+        if (!post) return; // stays pending; may resolve after "Load more"
+        var id = post.id;
+        anchor = null;
+        var target = document.getElementById("post-" + id);
+        if (target) {
+            try { target.scrollIntoView({ block: "center" }); } catch (e) {}
+        }
+        openDetail(post);
+        // keep the hash shareable; normalize legacy #p-<photo_id> links
+        // to the wrapped post's anchor
+        if (location.hash !== "#post-" + id) {
+            try { history.replaceState(null, "", "#post-" + id); } catch (e) {}
         }
     }
 
