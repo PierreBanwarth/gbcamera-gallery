@@ -109,7 +109,6 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     cursor: pointer;
 }
 .bar button.on { border-color: var(--dmg); color: var(--dmg); }
-.bar .spacer { flex: 1; }
 /* Mosaic mode */
 #mosaic {
     display: grid;
@@ -132,19 +131,6 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     object-fit: contain;
     background: var(--bg);
 }
-/* Featured star badge (mosaic overlay) */
-#mosaic .star {
-    position: absolute;
-    top: 5px;
-    left: 5px;
-    font-size: 12px;
-    line-height: 1;
-    padding: 3px 4px;
-    background: var(--bg);
-    border: 1px solid var(--dmg);
-    color: var(--dmg);
-    pointer-events: none;
-}
 /* Feed (insta) mode */
 #feed { max-width: 480px; margin: 0 auto; padding: 14px; }
 #feed article {
@@ -165,7 +151,6 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     padding: 8px 10px;
 }
 #feed .title { flex: 1; font-size: 14px; font-weight: bold; color: var(--gb-white); overflow-wrap: anywhere; }
-#feed .star { color: var(--dmg); font-size: 14px; flex: 0 0 auto; }
 #feed .sub {
     display: flex;
     align-items: center;
@@ -184,16 +169,6 @@ header p { margin: 0; font-size: 12px; color: var(--hint); }
     border: 1px solid var(--line);
     color: var(--text);
 }
-button.like {
-    font-family: inherit;
-    font-size: 13px;
-    background: var(--bg);
-    border: 2px solid var(--line);
-    color: var(--text);
-    padding: 4px 8px;
-    cursor: pointer;
-}
-button.like.on { border-color: var(--dmg); color: var(--dmg); }
 #loadMore {
     display: block;
     margin: 0 auto 24px;
@@ -248,8 +223,8 @@ button.like.on { border-color: var(--dmg); color: var(--dmg); }
     justify-content: center;
     flex-wrap: wrap;
 }
-#detail .dtags .star { color: var(--dmg); font-size: 14px; }
-#detail button.like { margin-top: 12px; }
+/* Passive like count (detail view) */
+#detail .dlikes { margin-top: 12px; font-size: 12px; color: var(--hint); }
 #detail .dshare {
     margin-top: 14px;
     display: flex;
@@ -322,10 +297,6 @@ footer {
 <div class="bar">
     <button id="modeFeed" class="on" data-i18n="modeFeed">Feed</button>
     <button id="modeMosaic" data-i18n="modeMosaic">Mosaic</button>
-    <span class="spacer"></span>
-    <button id="sortRecent" class="on" data-i18n="sortRecent">Recent</button>
-    <button id="sortLikes" data-i18n="sortLikes">Top likes</button>
-    <button id="sortFeatured" data-i18n="sortFeatured">Featured</button>
 </div>
 <div id="status" class="status">Loading…</div>
 <div id="mosaic"></div>
@@ -337,7 +308,7 @@ footer {
         <div id="detailTitle" class="dtitle"></div>
         <div id="detailBy" class="dby"></div>
         <div id="detailTags" class="dtags"></div>
-        <button id="detailLike" class="like" type="button"></button>
+        <div id="detailLikes" class="dlikes"></div>
         <div class="dshare">
             <button id="detailCopy" type="button" data-i18n="copyLink">Copy link</button>
             <button id="detailShare" type="button" data-i18n="shareNative" hidden>Share</button>
@@ -371,9 +342,6 @@ footer {
             tagline: "Photos taken with a Game Boy Camera, published anonymously from the GBCamera Android Manager app.",
             modeFeed: "Feed",
             modeMosaic: "Mosaic",
-            sortRecent: "Recent",
-            sortLikes: "Top likes",
-            sortFeatured: "Featured",
             loadMore: "Load more",
             close: "Close",
             copyLink: "Copy link",
@@ -384,9 +352,8 @@ footer {
             empty: "No photos published yet. Open the app, view a photo and press Publish.",
             untitled: "Untitled",
             photoAlt: "Game Boy photo",
-            like: "like",
-            liked: "liked",
-            featured: "Featured",
+            likesOne: "1 like",
+            likesMany: "{n} likes",
             themeLabel: "Theme",
             palTitle: "Theme palette",
             palBtn: "Change the palette",
@@ -398,9 +365,6 @@ footer {
             tagline: "Photos prises avec une Game Boy Camera, publiées anonymement depuis l'appli GBCamera Android Manager.",
             modeFeed: "Fil",
             modeMosaic: "Mosaïque",
-            sortRecent: "Récentes",
-            sortLikes: "Top likes",
-            sortFeatured: "À la une",
             loadMore: "Charger plus",
             close: "Fermer",
             copyLink: "Copier le lien",
@@ -411,9 +375,8 @@ footer {
             empty: "Aucune photo publiée pour l'instant. Ouvrez l'appli, regardez une photo et appuyez sur Publier.",
             untitled: "Sans titre",
             photoAlt: "Photo Game Boy",
-            like: "j'aime",
-            liked: "aimé",
-            featured: "À la une",
+            likesOne: "1 j'aime",
+            likesMany: "{n} j'aime",
             themeLabel: "Thème",
             palTitle: "Palette de thème",
             palBtn: "Changer la palette",
@@ -435,7 +398,6 @@ footer {
 
     var state = {
         mode: localStorage.getItem("gallery.mode") || "feed",
-        sort: localStorage.getItem("gallery.sort") || "recent",
         lang: (function () {
             var saved = null;
             try { saved = localStorage.getItem("gallery.lang"); } catch (e) {}
@@ -463,9 +425,6 @@ footer {
         loadMore: document.getElementById("loadMore"),
         modeMosaic: document.getElementById("modeMosaic"),
         modeFeed: document.getElementById("modeFeed"),
-        sortRecent: document.getElementById("sortRecent"),
-        sortLikes: document.getElementById("sortLikes"),
-        sortFeatured: document.getElementById("sortFeatured"),
         langBtn: document.getElementById("langBtn"),
         footer: document.getElementById("footer"),
         palBtn: document.getElementById("palbtn"),
@@ -474,47 +433,24 @@ footer {
         detailTitle: document.getElementById("detailTitle"),
         detailBy: document.getElementById("detailBy"),
         detailTags: document.getElementById("detailTags"),
-        detailLike: document.getElementById("detailLike"),
+        detailLikes: document.getElementById("detailLikes"),
         detailCopy: document.getElementById("detailCopy"),
         detailShare: document.getElementById("detailShare"),
         detailClose: document.getElementById("detailClose")
     };
-
-    function clientId() {
-        var id = null;
-        try { id = localStorage.getItem("gallery.client"); } catch (e) {}
-        if (!id) {
-            id = "c-" + Date.now().toString(36) + "-" +
-                Math.random().toString(36).slice(2, 10);
-            try { localStorage.setItem("gallery.client", id); } catch (e) {}
-        }
-        return id;
-    }
-
-    function likedIds() {
-        try { return JSON.parse(localStorage.getItem("gallery.likes") || "[]"); }
-        catch (e) { return []; }
-    }
-
-    function markLiked(id) {
-        try {
-            var ids = likedIds();
-            if (ids.indexOf(id) === -1) { ids.push(id); localStorage.setItem("gallery.likes", JSON.stringify(ids)); }
-        } catch (e) {}
-    }
-
-    function hasLiked(id) { return likedIds().indexOf(id) !== -1; }
 
     /* New v2 fields are optional: treat anything missing as empty/false
        so the page keeps working against the current API. */
     function displayName(p) { return p && typeof p.display_name === "string" ? p.display_name : ""; }
     function paletteName(p) { return p && typeof p.palette === "string" ? p.palette : ""; }
     function themeName(p) { return p && typeof p.theme === "string" ? p.theme : ""; }
-    function isFeatured(p) { return !!(p && p.featured); }
 
+    /* Single chronological feed: publication order, newest first
+       (sort=recent is the collector's newest-first order; the sort
+       tabs are gone, this is the only ordering). */
     function apiUrl() {
         return API + "/api/gallery/photos?limit=" + PAGE_SIZE +
-            "&offset=" + state.offset + "&sort=" + state.sort;
+            "&offset=" + state.offset + "&sort=recent";
     }
 
     function fetchPage(reset) {
@@ -540,44 +476,10 @@ footer {
             });
     }
 
-    function likeLabel(p) {
-        return "+" + p.likes + " " + t(hasLiked(p.id) ? "liked" : "like");
-    }
-
-    function syncLikeButtons(photoId) {
-        var p = null;
-        for (var i = 0; i < state.photos.length; i++) {
-            if (state.photos[i].id === photoId) { p = state.photos[i]; break; }
-        }
-        if (!p) return;
-        Array.prototype.forEach.call(
-            document.querySelectorAll("button.like[data-id]"),
-            function (b) {
-                if (b.getAttribute("data-id") === photoId) {
-                    b.textContent = likeLabel(p);
-                    b.classList.toggle("on", hasLiked(photoId));
-                }
-            });
-    }
-
-    function like(photoId, onDone) {
-        fetch(API + "/api/gallery/photos/" + encodeURIComponent(photoId) + "/like", {
-            method: "POST",
-            headers: { "X-Like-Client": clientId() }
-        })
-            .then(function (r) {
-                if (!r.ok) throw new Error("HTTP " + r.status);
-                return r.json();
-            })
-            .then(function (data) {
-                markLiked(photoId);
-                for (var i = 0; i < state.photos.length; i++) {
-                    if (state.photos[i].id === photoId) state.photos[i].likes = data.likes;
-                }
-                syncLikeButtons(photoId);
-                if (onDone) onDone(data.likes);
-            })
-            .catch(function () { if (onDone) onDone(null); });
+    /* Passive like count (detail view only): the number comes from
+       the collector; liking itself happens in the app. */
+    function likeCountLabel(n) {
+        return n === 1 ? t("likesOne") : t("likesMany", { n: n });
     }
 
     function fmtDate(iso) {
@@ -585,14 +487,6 @@ footer {
             var d = new Date(iso + (iso.endsWith("Z") ? "" : "Z"));
             return d.toLocaleDateString(state.lang === "fr" ? "fr-FR" : undefined);
         } catch (e) { return ""; }
-    }
-
-    function starBadge() {
-        var s = document.createElement("span");
-        s.className = "star";
-        s.textContent = "★";
-        s.title = t("featured");
-        return s;
     }
 
     function themeTag(p) {
@@ -637,7 +531,6 @@ footer {
                 var fig = document.createElement("figure");
                 fig.id = "p-" + p.id;
                 fig.title = mosaicTooltip(p);
-                if (isFeatured(p)) fig.appendChild(starBadge());
                 var img = document.createElement("img");
                 img.loading = "lazy";
                 img.src = API + p.image_url;
@@ -659,25 +552,10 @@ footer {
                 img.addEventListener("click", function () { openDetail(p); });
                 var meta = document.createElement("div");
                 meta.className = "meta";
-                if (isFeatured(p)) meta.appendChild(starBadge());
                 var title = document.createElement("div");
                 title.className = "title";
                 title.textContent = p.title || t("untitled");
-                var btn = document.createElement("button");
-                btn.className = "like" + (hasLiked(p.id) ? " on" : "");
-                btn.type = "button";
-                btn.setAttribute("data-id", p.id);
-                btn.textContent = likeLabel(p);
-                btn.addEventListener("click", function () {
-                    btn.disabled = true;
-                    like(p.id, function (likes) {
-                        btn.disabled = false;
-                        if (likes === null) return;
-                        btn.classList.add("on");
-                    });
-                });
                 meta.appendChild(title);
-                meta.appendChild(btn);
                 var sub = document.createElement("div");
                 sub.className = "sub";
                 var by = document.createElement("span");
@@ -709,11 +587,9 @@ footer {
         el.detailTitle.textContent = p.title || t("untitled");
         el.detailBy.textContent = bylineParts(p).join(" · ");
         el.detailTags.innerHTML = "";
-        if (isFeatured(p)) el.detailTags.appendChild(starBadge());
         if (themeName(p)) el.detailTags.appendChild(themeTag(p));
-        el.detailLike.className = "like" + (hasLiked(p.id) ? " on" : "");
-        el.detailLike.setAttribute("data-id", p.id);
-        el.detailLike.textContent = likeLabel(p);
+        el.detailLikes.textContent =
+            (typeof p.likes === "number" && p.likes > 0) ? likeCountLabel(p.likes) : "";
         state.shareUrl = shareUrlFor(p.id);
         el.detailShare.hidden = !navigator.share;
     }
@@ -753,16 +629,6 @@ footer {
             try { history.replaceState(null, "", "#p-" + id); } catch (e) {}
         }
     }
-
-    el.detailLike.addEventListener("click", function () {
-        if (!state.detail) return;
-        var btn = el.detailLike;
-        btn.disabled = true;
-        like(state.detail.id, function (likes) {
-            btn.disabled = false;
-            if (likes !== null) btn.classList.add("on");
-        });
-    });
 
     el.detailCopy.addEventListener("click", function () {
         var url = state.shareUrl;
@@ -805,7 +671,7 @@ footer {
         if (e.key === "Escape" && el.detail.classList.contains("show")) closeDetail();
     });
 
-    /* ---- mode / sort / language ---- */
+    /* ---- mode / language ---- */
 
     function setMode(mode) {
         state.mode = mode;
@@ -813,15 +679,6 @@ footer {
         el.modeMosaic.classList.toggle("on", mode === "mosaic");
         el.modeFeed.classList.toggle("on", mode === "feed");
         render();
-    }
-
-    function setSort(sort) {
-        state.sort = sort;
-        try { localStorage.setItem("gallery.sort", sort); } catch (e) {}
-        el.sortRecent.classList.toggle("on", sort === "recent");
-        el.sortLikes.classList.toggle("on", sort === "likes");
-        el.sortFeatured.classList.toggle("on", sort === "featured");
-        fetchPage(true);
     }
 
     function applyLang() {
@@ -848,9 +705,6 @@ footer {
 
     el.modeMosaic.addEventListener("click", function () { setMode("mosaic"); });
     el.modeFeed.addEventListener("click", function () { setMode("feed"); });
-    el.sortRecent.addEventListener("click", function () { setSort("recent"); });
-    el.sortLikes.addEventListener("click", function () { setSort("likes"); });
-    el.sortFeatured.addEventListener("click", function () { setSort("featured"); });
     el.langBtn.addEventListener("click", function () {
         setLang(state.lang === "fr" ? "en" : "fr");
     });
@@ -858,7 +712,7 @@ footer {
 
     applyLang();
     setMode(state.mode);
-    setSort(state.sort);
+    fetchPage(true);
 })();
 </script>
 <!-- Palette engine: gbcamera-design ESM (57 palettes, logo), same
